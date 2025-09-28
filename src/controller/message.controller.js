@@ -20,10 +20,10 @@ export const createMessage = async (req, res) => {
       : null;
 
      
-    // req.file.buffer is available (multer memoryStorage)
     const { buffer, originalname, mimetype } = req.file;
     //console.log("Received file:", originalname, mimetype, buffer.length);
     //console.log("Uploading to Cloudinary...", originalname,mimetype);
+
     // upload buffer to Cloudinary using upload_stream
     const uploadResult = await new Promise((resolve, reject) => {
       const stream = cloudinary.v2.uploader.upload_stream(
@@ -42,7 +42,6 @@ export const createMessage = async (req, res) => {
      } : null
    });
 
-    // Emit to recipient in real-time
     emitMessagePrivate(recipient, message);
 
     return res.status(201).json(message);
@@ -51,7 +50,7 @@ export const createMessage = async (req, res) => {
   }
 };
 
-// Get messages between current user and another user
+// Get messages 
 export const getMessages = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -71,7 +70,7 @@ export const getMessages = async (req, res) => {
   }
 };
 
-// Soft delete a message 
+// Delete message 
 export const deleteMessage = async (req, res) => {
   try {
     const { messageId } = req.params;

@@ -1,28 +1,29 @@
 import request from "supertest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import app from "../src/app.js";
+import app from "../src/app.js";  
 
 let mongoServer;
-let token; 
-let userId; 
+let token;
+let userId;
 
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
   await mongoose.connect(uri);
 
-  
-  const res = await request(app)
+  // Signup
+  await request(app)
     .post("/api/v1/users/signup")
     .send({ name: "Test", email: "msg@test.com", password: "123456" });
 
-    
+ 
   const user = await mongoose.model("User").findOne({ email: "msg@test.com" });
   user.status = "Verified";
   await user.save();
   userId = user._id.toString();
 
+  // Login
   const loginRes = await request(app)
     .post("/api/v1/users/signin")
     .send({ email: "msg@test.com", password: "123456" });
